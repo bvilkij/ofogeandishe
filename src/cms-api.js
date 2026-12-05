@@ -54,45 +54,32 @@ export default {
         if (!await canManage(env,user,"can_read")) return reply({error:"forbidden"},user?403:401,headers);
         const q=(url.searchParams.get("q")||"").trim().slice(0,100);
         const {results=[]}=await env.DB.prepare("SELECT id,file_name,content_type,size_bytes,alt_text,object_key,uploaded_by,created_at FROM cms_media WHERE (?='' OR file_name LIKE ? OR alt_text LIKE ?) ORDER BY created_at DESC LIMIT 200").bind(q,q+"%", "%"+q+"%").all();
-        return reply({items:results.map(x=>({...x,url:"/media/"+x.object_key}))},200,headers);
+        return reply({items:results.map(x=>({...x,url:/^https:\/\//i.test(x.object_key)?x.object_key:"/media/"+x.object_key}))},200,headers);
       }
       if (path === mediaPath && request.method === "POST") {
         if (!await canManage(env,user,"can_create")) return reply({error:"forbidden"},user?403:401,headers);
-        if (!env.MEDIA) return reply({error:"media_storage_unavailable"},503,headers);
-        const length=Number(request.headers.get("content-length")||0);
-        if(length>8*1024*1024) return reply({error:"file_too_large"},413,headers);
-        const form=await request.formData(),file=form.get("file");
-        if(!file||typeof file.arrayBuffer!=="function"||!file.size) return reply({error:"file_required"},400,headers);
-        if(file.size>8*1024*1024) return reply({error:"file_too_large"},413,headers);
-        const mime=String(file.type||"").toLowerCase();
-        const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","application/pdf":"pdf"};
-        if(!extensions[mime]) return reply({error:"unsupported_file_type"},415,headers);
-        const bytes=await file.arrayBuffer(),u=new Uint8Array(bytes);
-        const valid=mime==="image/jpeg"?u[0]===0xff&&u[1]===0xd8&&u[2]===0xff:
-          mime==="image/png"?u.length>=8&&u[0]===0x89&&u[1]===0x50&&u[2]===0x4e&&u[3]===0x47:
-          mime==="image/gif"?u[0]===0x47&&u[1]===0x49&&u[2]===0x46&&u[3]===0x38:
-          mime==="image/webp"?u.length>=12&&String.fromCharCode(...u.slice(0,4))==="RIFF"&&String.fromCharCode(...u.slice(8,12))==="WEBP":
-          mime==="application/pdf"?String.fromCharCode(...u.slice(0,5))==="%PDF-":false;
-        if(!valid) return reply({error:"file_signature_mismatch"},415,headers);
-        const id=crypto.randomUUID(),objectKey=id+"."+extensions[mime];
-        const fileName=String(file.name||"file").replace(/[\\/\x00-\x1f]/g,"_").slice(0,180)||"file";
-        const altText=String(form.get("altText")||"").trim().slice(0,300);
-        await env.MEDIA.put(objectKey,bytes,{httpMetadata:{contentType:mime,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{originalName:fileName}});
-        try {
-          await env.DB.batch([
-            env.DB.prepare("INSERT INTO cms_media(id,object_key,file_name,content_type,size_bytes,alt_text,uploaded_by) VALUES(?,?,?,?,?,?,?)").bind(id,objectKey,fileName,mime,file.size,altText,user.id),
-            audit(env,user,"media.uploaded","media",id,{contentType:mime,size:file.size})
-          ]);
-        } catch(error) { await env.MEDIA.delete(objectKey); throw error; }
-        return reply({item:{id,object_key:objectKey,file_name:fileName,content_type:mime,size_bytes:file.size,alt_text:altText,url:"/media/"+objectKey}},201,headers);
+        const body=await parseBody(request);
+        let mediaUrl;
+        try { mediaUrl=new URL(String(body.url||"")); } catch { return reply({error:"invalid_media_url"},400,headers); }
+        if(mediaUrl.protocol!=="https:"||mediaUrl.username||mediaUrl.password||!mediaUrl.hostname.includes(".")||/^(localhost|.*\.(local|internal))$/i.test(mediaUrl.hostname)||/^(127\.|10\.|192\.168\.|169\.254\.)/.test(mediaUrl.hostname)) return reply({error:"https_public_url_required"},400,headers);
+        const mime=String(body.contentType||"").toLowerCase();
+        if(!["image/jpeg","image/png","image/webp","image/gif","application/pdf"].includes(mime)) return reply({error:"unsupported_file_type"},415,headers);
+        const id=crypto.randomUUID(),objectKey=mediaUrl.href;
+        let fallbackName="media";try{fallbackName=decodeURIComponent(mediaUrl.pathname.split("/").pop()||"media")}catch{}
+        const fileName=String(body.fileName||fallbackName).replace(/[\\/\x00-\x1f]/g,"_").trim().slice(0,180)||"media";
+        const altText=String(body.altText||"").trim().slice(0,300);
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO cms_media(id,object_key,file_name,content_type,size_bytes,alt_text,uploaded_by) VALUES(?,?,?,?,?,?,?)").bind(id,objectKey,fileName,mime,0,altText,user.id),
+          audit(env,user,"media.linked","media",id,{contentType:mime,host:mediaUrl.hostname})
+        ]);
+        return reply({item:{id,object_key:objectKey,file_name:fileName,content_type:mime,size_bytes:0,alt_text:altText,url:objectKey}},201,headers);
       }
       const mediaDelete=path.match(/^\/api\/v1\/cms\/media\/([a-f0-9-]{36})$/);
       if(mediaDelete&&request.method==="DELETE") {
         if(!await canManage(env,user,"can_update")) return reply({error:"forbidden"},user?403:401,headers);
-        if(!env.MEDIA) return reply({error:"media_storage_unavailable"},503,headers);
         const item=await env.DB.prepare("SELECT id,object_key FROM cms_media WHERE id=?").bind(mediaDelete[1]).first();
         if(!item) return reply({error:"not_found"},404,headers);
-        await env.MEDIA.delete(item.object_key);
+        if(!/^https:\/\//i.test(item.object_key)&&env.MEDIA) await env.MEDIA.delete(item.object_key);
         await env.DB.batch([
           env.DB.prepare("DELETE FROM cms_media WHERE id=?").bind(item.id),
           audit(env,user,"media.deleted","media",item.id)
