@@ -14,7 +14,7 @@ A modular CMS foundation for the Ofogh Andishe Cloudflare Workers ecosystem.
 Apply migrations in order to the existing D1 database. Migration 0001 adds CMS-owned tables and does not modify existing authentication tables.
 
 ## Deployment status
-This repository is the source of truth for the CMS implementation. Initial commit contains the data model and implementation plan. Production routes and existing Workers are intentionally unchanged until the auth adapter, API contract, and end-to-end checks are verified.
+This repository is the source of truth for the CMS implementation. The additive D1 migration is applied to the existing database. The `ofogh-cms-api` Worker is deployed with the existing D1 binding, and the narrowly scoped `/api/v1/cms/*` route is attached on the apex and www hostnames. Existing site and authentication routes remain unchanged. The admin UI and browser-level end-to-end verification are still pending.
 
 ## Planned first release
 Pages and drafts, revision history, publish/unpublish, plugin registry, media metadata, audit trail, and role-aware admin UI.
