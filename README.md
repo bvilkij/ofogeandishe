@@ -14,7 +14,7 @@ A modular CMS foundation for the Ofogh Andishe Cloudflare Workers ecosystem.
 Migration 0001 has been applied to the existing D1 database. It adds CMS-owned tables and does not modify existing authentication tables.
 
 ## Deployment status
-This repository is the source of truth for the CMS implementation. The additive D1 migration is applied to the existing database. The `ofogh-cms-api` Worker is deployed with the existing D1 binding, and the narrowly scoped `/api/v1/cms/*` route is attached on the apex and www hostnames. Existing site and authentication routes remain unchanged. The admin panel now includes page draft/edit/publish/archive controls and a plugin-manifest registry form. Browser-level end-to-end verification is still pending; the initial super-admin bootstrap issue must be resolved before the panel can be used.
+This repository is the source of truth for the CMS implementation. The additive D1 migration is applied to the existing database. The `ofogh-cms-api` Worker is deployed with the existing D1 binding, and the narrowly scoped `/api/v1/cms/*` route is attached on the apex and www hostnames. Existing site and authentication routes remain unchanged. The admin panel includes page draft/edit/publish/archive controls and a plugin-manifest registry form. The public homepage now requests and displays published CMS page summaries. Core API error logging now records a request ID and safe exception details for diagnosing the first super-admin bootstrap failure. Browser-level end-to-end verification is still pending; the initial super-admin bootstrap issue must be resolved before the panel can be used.
 
 ## Current API surface
 - `GET/POST /api/v1/cms/pages`
@@ -24,7 +24,7 @@ This repository is the source of truth for the CMS implementation. The additive 
 - `GET/POST /api/v1/cms/plugins` (super-admin only)
 
 ## Remaining work
-- Resolve the existing first-super-admin bootstrap failure before the CMS can be operated through the admin panel.
+- Resolve the first-super-admin bootstrap failure using the newly enabled request-correlated server logs before the CMS can be operated through the admin panel.
 - Connect published CMS pages to the public site's page renderer.
 - Add R2-backed media upload and management.
 - Add reviewed plugin activation/deactivation lifecycle; plugin code execution remains isolated and disabled by default.
