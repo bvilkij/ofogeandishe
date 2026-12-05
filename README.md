@@ -63,3 +63,12 @@ This repository is the source of truth for the CMS implementation. The additive 
 - Theme settings are independent of page content and CMS records; changing the theme does not rewrite or delete content.
 - Public-site Worker source and a dedicated Wrangler config are tracked in `src/public-site.js` and `wrangler.public.jsonc`.
 - This is the first safe theme-management layer. Drag-and-drop page composition, custom template packages, and media-based logo uploads remain separate future enhancements.
+
+
+## ویرایشگر چیدمان صفحات (۲۰۲۶-۱۲-۰۵)
+
+- پنل مدیریت صفحات اکنون امکان افزودن، حذف و جابه‌جایی بخش‌های «بنر اصلی»، «متن و معرفی»، «کارت‌های محتوا» و «دکمه فراخوان» را فراهم می‌کند.
+- ساختار چیدمان با نسخه‌بندی در فیلد محتوای همان صفحه ذخیره می‌شود؛ محتوای قدیمی متنی هنگام ویرایش به یک بخش متنی تبدیل می‌شود تا از بین نرود.
+- مسیر عمومی نمایش صفحات منتشرشده: `/pages/{slug}`. پیش‌نویس‌ها در این مسیر عمومی نمایش داده نمی‌شوند.
+- خروجی HTML فقط متن‌های escape‌شده و پیوندهای نسبی یا HTTPS را می‌پذیرد؛ حداکثر ۳۰ بخش و ۶ کارت در هر بخش کارت‌محور نمایش داده می‌شود.
+- این نسخه ویرایشگر بخش‌محور است؛ بارگذاری رسانه، ویرایش کشیدن‌و‌رهاکردن و پیش‌نمایش خصوصی پیش‌نویس‌ها در مراحل بعدی قرار دارند.
