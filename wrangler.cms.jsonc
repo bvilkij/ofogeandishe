@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ofogh-cms-api",
+  "main": "src/cms-api.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ofogh-core-db",
+      "database_id": "afc8a422-cda6-4abd-bda3-3086543c9b42"
+    }
+  ]
+}
