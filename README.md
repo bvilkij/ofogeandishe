@@ -26,7 +26,7 @@ This repository is the source of truth for the CMS implementation. The additive 
 ## Remaining work
 - Resolve the first-super-admin bootstrap failure using the newly enabled request-correlated server logs before the CMS can be operated through the admin panel.
 - Connect published CMS pages to the public site's page renderer.
-- Add R2-backed media upload and management.
+- Optional: add a provider-backed binary upload adapter if a suitable storage service becomes available; the current media catalog works with public HTTPS URLs and does not require R2.
 - Add reviewed plugin activation/deactivation lifecycle; plugin code execution remains isolated and disabled by default.
 - Complete browser-level end-to-end testing and verify the full publish flow.
 
