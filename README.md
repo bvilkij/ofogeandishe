@@ -36,3 +36,10 @@ This repository is the source of truth for the CMS implementation. The additive 
 - APIهای مدیر کل جدید در Core Worker: `GET/POST /api/v1/admin/settings`، `GET /api/v1/admin/users`، `GET /api/v1/admin/modules` و `POST /api/v1/admin/modules/:id/status`.
 - این APIها نشست معتبر و نقش `super_admin` را سمت سرور بررسی می‌کنند. ماژول‌های حیاتی `identity` و `governance` از غیرفعال‌سازی محافظت شده‌اند.
 - کد Core Worker هنوز در این مخزن به‌عنوان فایل منبع مستقل ثبت نشده؛ نسخه زنده در Cloudflare به‌روزرسانی شده است.
+
+
+## مدیریت مدیران بخش‌ها و نقش‌ها (۲۰۲۶-۱۲-۰۵)
+- جدول `module_managers` انتصاب چند مدیر مسئول برای هر ماژول را نگهداری می‌کند؛ انتصاب‌ها مستقل از نقش سراسری مدیر کل هستند.
+- APIهای `GET/POST /api/v1/admin/module-managers` فهرست و انتصاب مدیران بخش‌ها را با کنترل نشست و نقش `super_admin` مدیریت می‌کنند.
+- APIهای `GET /api/v1/admin/roles` و `POST /api/v1/admin/users/:id/roles` نقش‌های محتوایی محدود `editor`, `publisher`, `viewer`, `member` را مدیریت می‌کنند؛ اعطای `super_admin` از این مسیر مجاز نیست.
+- پنل انتخاب چند مدیر برای هر ماژول و ویرایش نقش‌های عمومی حساب را ارائه می‌دهد. انتصاب مدیر بخش به‌تنهایی مجوز عملیاتی سایر APIهای آن بخش ایجاد نمی‌کند؛ اتصال مجوزهای عملیاتی به هر ماژول مرحله بعدی توسعه است.
