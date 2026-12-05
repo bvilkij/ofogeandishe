@@ -29,3 +29,10 @@ This repository is the source of truth for the CMS implementation. The additive 
 - Add R2-backed media upload and management.
 - Add reviewed plugin activation/deactivation lifecycle; plugin code execution remains isolated and disabled by default.
 - Complete browser-level end-to-end testing and verify the full publish flow.
+
+
+## پنل مدیریت کل (تکمیل ۲۰۲۶-۱۲-۰۵)
+- پنل `/admin` اکنون دارای بخش تنظیمات عمومی سامانه، فهرست و تعلیق/فعال‌سازی کاربران، مدیریت وضعیت ماژول‌ها، داشبورد، درخواست‌های تأیید، گزارش ممیزی، مدیریت صفحات و ثبت manifest افزونه‌ها است.
+- APIهای مدیر کل جدید در Core Worker: `GET/POST /api/v1/admin/settings`، `GET /api/v1/admin/users`، `GET /api/v1/admin/modules` و `POST /api/v1/admin/modules/:id/status`.
+- این APIها نشست معتبر و نقش `super_admin` را سمت سرور بررسی می‌کنند. ماژول‌های حیاتی `identity` و `governance` از غیرفعال‌سازی محافظت شده‌اند.
+- کد Core Worker هنوز در این مخزن به‌عنوان فایل منبع مستقل ثبت نشده؛ نسخه زنده در Cloudflare به‌روزرسانی شده است.
