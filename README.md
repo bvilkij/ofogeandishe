@@ -53,3 +53,13 @@ This repository is the source of truth for the CMS implementation. The additive 
 - مدیر کل از محدودیت‌های ماژولی مستثنا است. اگر کاربر به یک ماژول منتسب باشد، مجوزهای صریح همان انتصاب بر نقش‌های عمومی قبلی او اولویت دارند.
 - عملیات انتصاب و تغییر مجوزها در `audit_events` ثبت می‌شود. انتخاب مدیر فقط کاربران فعال را نمایش می‌دهد.
 - آزمون استقرار و بررسی سورس زنده انجام شد؛ آزمون HTTP با نشست یک مدیر بخش به دلیل محدودیت دسترسی شبکه این محیط اجرا نشد و باید پس از ایجاد حساب مدیر بخش در مرورگر، آزمون نهایی شود.
+
+
+## Theme Manager
+
+- The admin panel includes a Theme Manager for four curated visual presets (forest, ocean, warm, night), custom palette colors, typography choice, content width, corner radius, and site mark text.
+- The manager includes an in-panel preview and saves only validated theme settings through the super-admin settings API.
+- The public-site Worker reads the published theme settings from the existing D1 database and applies them to the stylesheet and homepage brand/title. If settings are absent or unavailable, the existing default appearance remains in place.
+- Theme settings are independent of page content and CMS records; changing the theme does not rewrite or delete content.
+- Public-site Worker source and a dedicated Wrangler config are tracked in `src/public-site.js` and `wrangler.public.jsonc`.
+- This is the first safe theme-management layer. Drag-and-drop page composition, custom template packages, and media-based logo uploads remain separate future enhancements.
