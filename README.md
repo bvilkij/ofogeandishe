@@ -5,7 +5,7 @@ A modular CMS foundation for the Ofogh Andishe Cloudflare Workers ecosystem.
 ## Architecture
 - Existing authentication and role records remain the source of identity; this CMS does not create a second user system.
 - Cloudflare D1 stores pages, revisions, plugin manifests, settings, and media metadata.
-- Cloudflare R2 stores binary media objects (bucket binding is added during deployment).
+- The CMS stores media catalog metadata in D1; external HTTPS media URLs are supported without a paid object-storage binding.
 - The public site reads only published content through a narrow read API.
 - Admin writes require a verified existing session and an explicit CMS capability.
 - Plugins are registered as manifests first. Arbitrary plugin code is never evaluated inside the CMS Worker; execution requires a separately reviewed, isolated integration.
@@ -82,3 +82,10 @@ This repository is the source of truth for the CMS implementation. The additive 
 - فایل‌های عمومی از مسیر `/media/{uuid}.{ext}` با Cache-Control و nosniff ارائه می‌شوند.
 - بلوک تصویر به ویرایشگر چیدمان صفحات افزوده شده است؛ نشانی تصویر از کتابخانه رسانه در بلوک قرار می‌گیرد.
 - نیاز است R2 در حساب Cloudflare فعال و bucket با نام `ofogh-media` ساخته شود؛ تا قبل از فعال‌سازی، upload و delivery قابل استقرار و آزمون زنده نیست.
+
+
+## کتابخانه رسانه بدون وابستگی به پرداخت (۲۰۲۶-۱۲-۰۵)
+- برای راه‌اندازی کتابخانه رسانه، ثبت نشانی مستقیم HTTPS تصاویر و PDFها جایگزین بارگذاری مستقیم روی R2 شد؛ فایل اصلی روی میزبان عمومی خودش باقی می‌ماند.
+- CMS نام، نوع، متن جایگزین، مالک ثبت و نشانی رسانه را در D1 نگه می‌دارد؛ حذف از پنل فقط رکورد فهرست را حذف می‌کند و فایل میزبان خارجی را پاک نمی‌کند.
+- صفحه‌ساز از نشانی HTTPS رسانه پشتیبانی می‌کند. این روش به کارت بانکی، R2 یا تعهد پرداخت جدید نیاز ندارد؛ در عوض میزبانی فایل و پایداری نشانی بر عهده سرویس خارجی است.
+- در آینده می‌توان storage adapter واقعی برای R2 یا سرویس S3-compatible افزود، بدون تغییر ساختار صفحات و رابط کتابخانه.
