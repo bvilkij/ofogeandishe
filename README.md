@@ -23,5 +23,9 @@ This repository is the source of truth for the CMS implementation. The additive 
 - `GET /api/v1/cms/pages/:id/revisions`
 - `GET/POST /api/v1/cms/plugins` (super-admin only)
 
-## Planned first release
-Pages and drafts, revision history, publish/unpublish, plugin registry, media metadata, audit trail, and role-aware admin UI.
+## Remaining work
+- Resolve the existing first-super-admin bootstrap failure before the CMS can be operated through the admin panel.
+- Connect published CMS pages to the public site's page renderer.
+- Add R2-backed media upload and management.
+- Add reviewed plugin activation/deactivation lifecycle; plugin code execution remains isolated and disabled by default.
+- Complete browser-level end-to-end testing and verify the full publish flow.
