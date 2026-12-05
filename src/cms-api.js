@@ -67,10 +67,17 @@ export default {
         const mime=String(file.type||"").toLowerCase();
         const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif","application/pdf":"pdf"};
         if(!extensions[mime]) return reply({error:"unsupported_file_type"},415,headers);
+        const bytes=await file.arrayBuffer(),u=new Uint8Array(bytes);
+        const valid=mime==="image/jpeg"?u[0]===0xff&&u[1]===0xd8&&u[2]===0xff:
+          mime==="image/png"?u.length>=8&&u[0]===0x89&&u[1]===0x50&&u[2]===0x4e&&u[3]===0x47:
+          mime==="image/gif"?u[0]===0x47&&u[1]===0x49&&u[2]===0x46&&u[3]===0x38:
+          mime==="image/webp"?u.length>=12&&String.fromCharCode(...u.slice(0,4))==="RIFF"&&String.fromCharCode(...u.slice(8,12))==="WEBP":
+          mime==="application/pdf"?String.fromCharCode(...u.slice(0,5))==="%PDF-":false;
+        if(!valid) return reply({error:"file_signature_mismatch"},415,headers);
         const id=crypto.randomUUID(),objectKey=id+"."+extensions[mime];
         const fileName=String(file.name||"file").replace(/[\\/\x00-\x1f]/g,"_").slice(0,180)||"file";
         const altText=String(form.get("altText")||"").trim().slice(0,300);
-        await env.MEDIA.put(objectKey,file.stream(),{httpMetadata:{contentType:mime,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{originalName:fileName}});
+        await env.MEDIA.put(objectKey,bytes,{httpMetadata:{contentType:mime,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{originalName:fileName}});
         try {
           await env.DB.batch([
             env.DB.prepare("INSERT INTO cms_media(id,object_key,file_name,content_type,size_bytes,alt_text,uploaded_by) VALUES(?,?,?,?,?,?,?)").bind(id,objectKey,fileName,mime,file.size,altText,user.id),
