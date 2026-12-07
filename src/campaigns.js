@@ -54,6 +54,7 @@ $("refresh").addEventListener("click",loadCampaigns);
 `;
 export async function handleCampaigns(request){
  const path=new URL(request.url).pathname;
+ if(path.startsWith("/campaign/sedaye-namin"))return Response.redirect(new URL("/campaigns",request.url),301);
  if(path==="/campaigns"||path==="/campaigns/")return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' https://yfwdxkjiisbewsvwgmpk.supabase.co; img-src 'self' data:; base-uri 'self'; frame-ancestors 'none'","x-content-type-options":"nosniff","referrer-policy":"strict-origin-when-cross-origin"}});
  if(path==="/campaigns/app.js")return new Response(js,{headers:{"content-type":"text/javascript; charset=utf-8","cache-control":"no-store","content-security-policy":"default-src 'none'; frame-ancestors 'none'","x-content-type-options":"nosniff"}});
  if(path==="/campaigns/styles.css")return new Response(css,{headers:{"content-type":"text/css; charset=utf-8","cache-control":"public, max-age=300","x-content-type-options":"nosniff"}});
