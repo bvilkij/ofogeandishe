@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ofogh-campaign-center",
+  "main": "src/campaign-center-worker.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "routes": [
+    { "pattern": "ofogeandishe.ir/campaigns*", "zone_name": "ofogeandishe.ir" },
+    { "pattern": "www.ofogeandishe.ir/campaigns*", "zone_name": "ofogeandishe.ir" },
+    { "pattern": "ofogeandishe.ir/campaign/sedaye-namin*", "zone_name": "ofogeandishe.ir" },
+    { "pattern": "www.ofogeandishe.ir/campaign/sedaye-namin*", "zone_name": "ofogeandishe.ir" }
+  ]
+}
