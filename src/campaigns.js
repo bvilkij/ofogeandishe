@@ -50,8 +50,7 @@ $("signup").addEventListener("click",async()=>{try{const data=await api("/auth/v
 $("logout").addEventListener("click",async()=>{try{if(session?.access_token)await api("/auth/v1/logout",{method:"POST"});}catch{}setSession(null);});
 $("campaign-form").addEventListener("submit",async e=>{e.preventDefault();if(!session?.access_token){status("create-status","ابتدا وارد حساب شوید.");return;}try{const slug=$("slug").value.trim().toLowerCase();await api("/rest/v1/campaigns",{method:"POST",headers:{"content-type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({slug,title:$("title").value.trim(),summary:$("summary").value.trim(),body:$("body").value.trim(),organizer_name:$("organizer").value.trim()||null,created_by:session.user.id,status:"draft"})});status("create-status","پیش‌نویس کارزار ذخیره شد. انتشار پس از بررسی مدیر انجام می‌شود.");e.target.reset();}catch(err){status("create-status",err.message);}});
 $("refresh").addEventListener("click",loadCampaigns);
-if(session?.access_token){try{const u=await api("/auth/v1/user");session.user=u;setSession(session);}catch{setSession(null);}}
-loadCampaigns();
+(async()=>{if(session?.access_token){try{const u=await api("/auth/v1/user");session.user=u;setSession(session);}catch{setSession(null);}}loadCampaigns();})();
 `;
 export async function handleCampaigns(request){
  const path=new URL(request.url).pathname;
