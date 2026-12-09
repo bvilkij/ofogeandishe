@@ -41,7 +41,7 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{
     let data={};try{data=await response.json()}catch{}
     if(!response.ok){
       const reason=data.error||'';
-      const messages={invalid_credentials:'ایمیل یا گذرواژه صحیح نیست، یا حساب فعال نیست.',too_many_attempts:'تعداد تلاش‌های ورود بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید.',internal_error:'سرور هنگام ورود با خطای داخلی روبه‌رو شد.'};
+      const messages={invalid_credentials:'ایمیل یا گذرواژه صحیح نیست، یا حساب فعال نیست.',too_many_attempts:'تعداد تلاش‌های ورود بیش از حد مجاز است؛ کمی بعد دوباره امتحان کنید.',internal_error:'سرور هنگام ورود با خطای داخلی روبه‌رو شد.',password_verification_unavailable:'سرویس بررسی گذرواژه در سرور با خطا روبه‌رو شد؛ شناسه پیگیری را برای بررسی فنی نگه دارید.'};
       const err=new Error(data.message||messages[reason]||('ورود ناموفق بود (HTTP '+response.status+').'));
       err.requestId=data.requestId||'';throw err;
     }
