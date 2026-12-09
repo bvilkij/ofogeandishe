@@ -98,7 +98,9 @@ export default {async fetch(request,env){
    const recent=await env.DB.prepare("SELECT COUNT(*) AS n FROM login_attempts WHERE identifier_hash=? AND attempted_at>datetime('now','-15 minutes') AND success=0").bind(identifier).first();
    if((recent?.n||0)>=8)return json({error:"too_many_attempts"},429,headers);
    const user=await env.DB.prepare("SELECT id,email,display_name,password_hash,password_salt,status,must_change_password FROM users WHERE email=? LIMIT 1").bind(email).first();
-   const computed=await passwordHash(b.password,user?.password_salt||"00000000000000000000000000000000");
+   let computed;
+   try{computed=await passwordHash(b.password,user?.password_salt||"00000000000000000000000000000000");}
+   catch(error){const requestId=crypto.randomUUID();console.error(JSON.stringify({event:"auth_password_verification_failed",requestId,phase:"pbkdf2_derive",errorName:error instanceof Error?error.name:"unknown"}));return json({error:"password_verification_unavailable",requestId},503,headers);}
    const ok=!!user&&computed===user.password_hash&&user.status==="active";
    await env.DB.prepare("INSERT INTO login_attempts(id,identifier_hash,success) VALUES(?,?,?)").bind(crypto.randomUUID(),identifier,ok?1:0).run();
    if(!ok)return json({error:"invalid_credentials"},401,headers);
