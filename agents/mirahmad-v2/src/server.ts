@@ -99,7 +99,7 @@ export class MirahmadAgent extends AIChatAgent<Env> {
     `;
   }
 
-  async onChatMessage() {
+  async onChatMessage(_onFinish: unknown, options?: { abortSignal?: AbortSignal }) {
     const ai = createAI({ binding: this.env.AI });
     const result = streamText({
       model: ai(MODEL),
@@ -165,7 +165,7 @@ export class MirahmadAgent extends AIChatAgent<Env> {
         })
       },
       stopWhen: stepCountIs(6),
-      abortSignal: undefined
+      abortSignal: options?.abortSignal
     });
     return result.toUIMessageStreamResponse();
   }
