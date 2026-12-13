@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { isToolUIPart } from "ai";
+import { getToolName, isToolUIPart } from "ai";
 import { useAgent } from "agents/react";
 import {
   getToolApproval,
   getToolPartState,
+  getToolOutput,
   useAgentChat
 } from "@cloudflare/ai-chat/react";
 import "./style.css";
@@ -74,10 +75,10 @@ function App() {
                 );
               }
 
-              if (isToolUIPart(part) && getToolPartState(part) === "output-available") {
+              if (isToolUIPart(part) && getToolPartState(part) === "complete") {
                 return <details className="tool-result" key={part.toolCallId}>
-                  <summary>نتیجه ابزار: {part.toolName}</summary>
-                  <pre>{JSON.stringify(part.output, null, 2)}</pre>
+                  <summary>نتیجه ابزار: {getToolName(part)}</summary>
+                  <pre>{JSON.stringify(getToolOutput(part), null, 2)}</pre>
                 </details>;
               }
               return null;
