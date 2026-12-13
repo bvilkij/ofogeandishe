@@ -1,0 +1,25 @@
+name: mirahmad-agent-v2-ci
+on:
+  push:
+    branches: ["agent/mirahmad-v2"]
+    paths:
+      - "agents/mirahmad-v2/**"
+      - ".github/workflows/mirahmad-agent-v2.yml"
+  pull_request:
+    paths:
+      - "agents/mirahmad-v2/**"
+      - ".github/workflows/mirahmad-agent-v2.yml"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agents/mirahmad-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm run build
