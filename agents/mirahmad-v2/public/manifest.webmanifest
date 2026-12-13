@@ -1,0 +1,13 @@
+{
+  "name": "دستیار میر‌احمد",
+  "short_name": "میر‌احمد",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b18",
+  "theme_color": "#14251f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
