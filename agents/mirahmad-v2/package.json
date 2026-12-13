@@ -1,0 +1,28 @@
+{
+  "name": "mirahmad-agent-v2",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "latest",
+    "@cloudflare/ai-chat": "latest",
+    "@vitejs/plugin-react": "latest",
+    "agents": "latest",
+    "ai": "latest",
+    "jose": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "wrangler": "latest"
+  }
+}
