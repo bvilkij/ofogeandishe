@@ -1,7 +1,12 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { isToolUIPart } from "ai";
 import { useAgent } from "agents/react";
-import { getToolApproval, useAgentChat } from "@cloudflare/ai-chat/react";
+import {
+  getToolApproval,
+  getToolPartState,
+  useAgentChat
+} from "@cloudflare/ai-chat/react";
 import "./style.css";
 
 function App() {
@@ -12,13 +17,15 @@ function App() {
     sendMessage,
     clearHistory,
     addToolApprovalResponse,
-    status
+    status,
+    isStreaming,
+    isRecovering
   } = useAgentChat({ agent });
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const text = draft.trim();
-    if (!text || status === "streaming") return;
+    if (!text || status !== "ready") return;
     sendMessage({ text });
     setDraft("");
   }
@@ -51,7 +58,7 @@ function App() {
             {message.parts.map((part, index) => {
               if (part.type === "text") return <p key={index}>{part.text}</p>;
 
-              if (part.state === "approval-requested") {
+              if (isToolUIPart(part) && getToolPartState(part) === "waiting-approval") {
                 const approval = getToolApproval(part);
                 if (!approval) return null;
                 return (
@@ -67,7 +74,7 @@ function App() {
                 );
               }
 
-              if (part.state === "output-available") {
+              if (isToolUIPart(part) && getToolPartState(part) === "output-available") {
                 return <details className="tool-result" key={part.toolCallId}>
                   <summary>نتیجه ابزار: {part.toolName}</summary>
                   <pre>{JSON.stringify(part.output, null, 2)}</pre>
@@ -86,12 +93,12 @@ function App() {
           placeholder="پیام خود را بنویسید…"
           rows={2}
         />
-        <button type="submit" disabled={!draft.trim() || status === "streaming"}>
-          {status === "streaming" ? "در حال پاسخ…" : "ارسال"}
+        <button type="submit" disabled={!draft.trim() || status !== "ready"}>
+          {isStreaming ? "در حال پاسخ…" : "ارسال"}
         </button>
       </form>
       <footer>
-        <span>{status === "streaming" ? "در حال پردازش" : "آماده"}</span>
+        <span>{isRecovering ? "بازیابی پاسخ ناتمام…" : isStreaming ? "در حال پردازش" : status === "error" ? "خطا در اتصال" : "آماده"}</span>
         <button className="clear" onClick={clearHistory} type="button">پاک‌کردن تاریخچه گفتگو</button>
       </footer>
     </main>
