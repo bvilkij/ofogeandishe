@@ -53,10 +53,10 @@ function App() {
             <p>می‌توانی درباره پروژه‌ها سؤال کنی، تصمیم‌ها را ثبت کنی یا یک اقدام مدیریتی را برای بررسی آماده کنی.</p>
           </div>
         )}
-        {messages.map((message) => (
+        {messages.map((message: { id: string; role: string; parts: Array<any> }) => (
           <article className={message.role === "user" ? "message user" : "message assistant"} key={message.id}>
             <div className="role">{message.role === "user" ? "شما" : "میر‌احمد"}</div>
-            {message.parts.map((part, index) => {
+            {message.parts.map((part: any, index: number) => {
               if (part.type === "text") return <p key={index}>{part.text}</p>;
 
               if (isToolUIPart(part) && getToolPartState(part) === "waiting-approval") {
