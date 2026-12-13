@@ -47,6 +47,20 @@ The Wrangler configuration sets `workers_dev: false` and defines no custom route
 
 This initial secure base provides persistent chat, durable project notes, and approval-recorded action plans. It does **not** yet execute Cloudflare, GitHub, CMS, DNS, database, or filesystem mutations. Those connectors must be added as individually scoped server-side tools, with server-enforced approvals, audit records, and rollback plans. Approving a plan in this version records the plan; it is not represented as a completed change.
 
+## Supabase foundation
+
+The dedicated Supabase organization is on the Free tier. Its active project is currently named `foq-andis` (project ref `xoqxnqvjcwmyuagcuyxv`), in `us-east-2`. The project is healthy.
+
+The following owner-scoped Postgres tables have been created and verified in that project:
+
+- `public.agent_project_memory`
+- `public.agent_action_proposals`
+- `public.agent_audit`
+
+Row Level Security is enabled on all three tables, with policies restricting rows to the authenticated owner. The security advisor returned no findings at the time of setup. The reproducible schema is recorded in `supabase/migrations/202612130001_agent_core.sql`.
+
+**Important:** The current Worker code has not yet been switched from its Durable Object SQLite memory to these Supabase tables. Supabase Auth is also not yet wired into the web UI or Worker. The existing Worker still expects Cloudflare Access, which is not enabled in the connected Cloudflare accounts. Do not treat the Supabase foundation as a completed end-to-end integration or deploy-ready authentication system.
+
 ## Next integration stages
 
 1. Pin dependency versions and add a lockfile after the first clean CI build.
