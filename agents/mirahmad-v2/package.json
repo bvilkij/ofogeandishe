@@ -17,7 +17,8 @@
     "jose": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "zod": "latest"
+    "zod": "latest",
+    "@ai-sdk/react": "latest"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",
